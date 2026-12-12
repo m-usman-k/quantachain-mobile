@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <g transform="translate(512 512) scale(1.16) translate(-512 -512)"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient></defs>
+  <g fill="none" stroke="url(#g)" stroke-width="40.92" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="512,350.0 667.0,505 512,660.0 357.0,505"/>
+    <line x1="558.5" y1="551.5" x2="663.9" y2="656.9"/>
+  </g>
+  <polygon fill="url(#g)" points="512,459.12 557.88,505 512,550.88 466.12,505" stroke="url(#g)" stroke-width="11.16" stroke-linejoin="round"/></g></svg>

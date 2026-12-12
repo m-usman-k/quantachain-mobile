@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1152" height="1152" viewBox="0 0 1152 1152">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#2FA56C"/><stop offset="1" stop-color="#0F5535"/></linearGradient></defs>
+  <g fill="none" stroke="url(#g)" stroke-width="36" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="576,355.5 712.5,492 576,628.5 439.5,492"/>
+    <line x1="617.0" y1="533.0" x2="709.8" y2="625.8"/>
+  </g>
+  <polygon fill="url(#g)" points="576,451.6 616.4,492 576,532.4 535.6,492" stroke="url(#g)" stroke-width="9.8" stroke-linejoin="round"/>
+  <text x="576" y="752" text-anchor="middle" font-family="Inter" font-weight="600" font-size="84" letter-spacing="1" fill="#0F1B16">Quanta<tspan fill="#176B45">Chain</tspan></text>
+</svg>
