@@ -20,6 +20,7 @@ class AdminSourcesScreen extends ConsumerStatefulWidget {
 class _AdminSourcesScreenState extends ConsumerState<AdminSourcesScreen> {
   IngestionOverview? _ingestion;
   List<AdminJobOut> _jobs = [];
+  LiveFeedResponse? _feeds;
   bool _liveMode = true;
   bool _loading = true;
   Timer? _timer;
@@ -46,10 +47,12 @@ class _AdminSourcesScreenState extends ConsumerState<AdminSourcesScreen> {
     final gateway = _gateway;
     final ingestion = await gateway.getIngestion();
     final jobs = await gateway.getJobs();
+    final feeds = await gateway.getLiveFeeds(limit: 50);
     if (!mounted) return;
     setState(() {
       _ingestion = ingestion.valueOrNull;
       _jobs = jobs.valueOrNull ?? [];
+      _feeds = feeds.valueOrNull;
       _loading = false;
     });
   }
@@ -253,6 +256,38 @@ class _AdminSourcesScreenState extends ConsumerState<AdminSourcesScreen> {
                               ),
                             ],
                           ),
+                        ),
+                        const RowDivider(),
+                      ],
+                    ],
+                  ),
+          ),
+          const SizedBox(height: 10),
+          AppCard(
+            title: 'Live Intelligence Feeds',
+            subtitle: _feeds == null
+                ? 'RSS · NewsAPI · Reddit · X · Bluesky'
+                : '${_feeds!.items.length} items · '
+                      '${_feeds!.platformCounts24h.entries.map((e) => '${e.key} ${e.value}').join(' · ')}',
+            child: _feeds == null || _feeds!.items.isEmpty
+                ? const DataStateView(
+                    state: DataStateKind.empty,
+                    title: 'No live feed items',
+                  )
+                : Column(
+                    children: [
+                      for (final item in _feeds!.items.take(20)) ...[
+                        InfoRow(
+                          title: item.title,
+                          subtitle:
+                              '${item.platform} · ${item.sourceName} · '
+                              '${formatUtcDate(item.publishedAt)}',
+                          trailing: item.sentimentLabel == null
+                              ? AppBadge(item.platform)
+                              : AppBadge(
+                                  item.sentimentLabel!,
+                                  tone: toneForSeverity(item.sentimentLabel!),
+                                ),
                         ),
                         const RowDivider(),
                       ],

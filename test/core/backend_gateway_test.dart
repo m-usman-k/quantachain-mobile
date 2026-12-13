@@ -504,6 +504,190 @@ Future<ResponseBody> _route(RequestOptions o) async {
       'generated_at': '2026-12-12T05:00:00Z',
     });
   }
+  if (o.method == 'GET' && path == '/auth/kyc/status') {
+    return _jsonResponse(200, {
+      'kyc_status': 'pending',
+      'kyc_verified_at': null,
+      'latest_submission': {
+        'id': 'kyc-1',
+        'status': 'pending',
+        'legal_full_name': 'Researcher One',
+        'date_of_birth': '1995-04-12',
+        'nationality': 'PK',
+        'country_of_residence': 'PK',
+        'address_line': '1 University Road',
+        'city': 'Islamabad',
+        'postal_code': '44000',
+        'id_type': 'passport',
+        'id_number': 'AB1234567',
+        'source_of_funds': 'salary',
+        'submitted_at': '2026-12-12T05:00:00Z',
+        'reviewed_at': null,
+        'review_notes': null,
+        'rejection_reason': null,
+      },
+    });
+  }
+  if (o.method == 'POST' && path == '/auth/kyc/submit') {
+    return _jsonResponse(201, {
+      'id': 'kyc-2',
+      'status': 'pending',
+      'legal_full_name': 'Researcher One',
+      'date_of_birth': '1995-04-12',
+      'nationality': 'PK',
+      'country_of_residence': 'PK',
+      'address_line': '1 University Road',
+      'city': 'Islamabad',
+      'postal_code': '44000',
+      'id_type': 'passport',
+      'id_number': 'AB1234567',
+      'source_of_funds': 'salary',
+      'submitted_at': '2026-12-12T06:00:00Z',
+    });
+  }
+  if (o.method == 'GET' && path == '/admin/kyc') {
+    return _jsonResponse(200, {
+      'items': [
+        {
+          'id': 'kyc-1',
+          'user_id': 'u-1',
+          'user_email': 'researcher@example.com',
+          'status': 'pending',
+          'legal_full_name': 'Researcher One',
+          'date_of_birth': '1995-04-12',
+          'nationality': 'PK',
+          'country_of_residence': 'PK',
+          'address_line': '1 University Road',
+          'city': 'Islamabad',
+          'postal_code': '44000',
+          'id_type': 'passport',
+          'id_number': 'AB1234567',
+          'id_front_data': null,
+          'id_back_data': null,
+          'selfie_data': null,
+          'source_of_funds': 'salary',
+          'submitted_at': '2026-12-12T05:00:00Z',
+          'reviewed_at': null,
+          'reviewed_by': null,
+          'reviewer_email': null,
+          'review_notes': null,
+          'rejection_reason': null,
+        },
+      ],
+      'total': 1,
+      'limit': 25,
+      'offset': 0,
+    });
+  }
+  if (o.method == 'GET' && path == '/admin/kyc/kyc-1') {
+    return _jsonResponse(200, {
+      'id': 'kyc-1',
+      'user_id': 'u-1',
+      'user_email': 'researcher@example.com',
+      'status': 'pending',
+      'legal_full_name': 'Researcher One',
+      'date_of_birth': '1995-04-12',
+      'nationality': 'PK',
+      'country_of_residence': 'PK',
+      'address_line': '1 University Road',
+      'city': 'Islamabad',
+      'postal_code': '44000',
+      'id_type': 'passport',
+      'id_number': 'AB1234567',
+      'source_of_funds': 'salary',
+      'submitted_at': '2026-12-12T05:00:00Z',
+    });
+  }
+  if (o.method == 'POST' && path == '/admin/kyc/kyc-1/review') {
+    return _jsonResponse(200, {
+      'id': 'kyc-1',
+      'user_id': 'u-1',
+      'user_email': 'researcher@example.com',
+      'status': 'approved',
+      'legal_full_name': 'Researcher One',
+      'date_of_birth': '1995-04-12',
+      'nationality': 'PK',
+      'country_of_residence': 'PK',
+      'address_line': '1 University Road',
+      'city': 'Islamabad',
+      'postal_code': '44000',
+      'id_type': 'passport',
+      'id_number': 'AB1234567',
+      'source_of_funds': 'salary',
+      'submitted_at': '2026-12-12T05:00:00Z',
+      'reviewed_at': '2026-12-12T07:00:00Z',
+      'reviewer_email': 'admin@example.com',
+    });
+  }
+  if (o.method == 'GET' && path == '/admin/dataset/collections') {
+    return _jsonResponse(200, [
+      {
+        'name': 'users',
+        'count': 128,
+        'is_timeseries': false,
+        'sample_fields': ['id', 'email'],
+      },
+    ]);
+  }
+  if (o.method == 'GET' && path == '/admin/dataset/users') {
+    return _jsonResponse(200, {
+      'collection': 'users',
+      'items': [
+        {'id': 'u-1', 'email': 'researcher@example.com'},
+      ],
+      'total': 128,
+      'page': 1,
+      'page_size': 25,
+      'pages': 6,
+      'fields': ['id', 'email'],
+    });
+  }
+  if (o.method == 'GET' && path == '/admin/dataset/users/export') {
+    return ResponseBody.fromString(
+      'id,email\nu-1,researcher@example.com\n',
+      200,
+      headers: {
+        'content-type': ['text/csv'],
+      },
+    );
+  }
+  if (o.method == 'GET' && path == '/admin/feeds/live') {
+    return _jsonResponse(200, {
+      'items': [
+        {
+          'id': 'feed-1',
+          'platform': 'rss',
+          'source_name': 'CoinDesk',
+          'title': 'Bitcoin ETF inflows hit a weekly record',
+          'summary': 'Spot ETF inflows rose.',
+          'url': 'https://example.com/news/1',
+          'author': null,
+          'symbols': ['BTC'],
+          'sentiment_label': 'positive',
+          'sentiment_score': 0.42,
+          'published_at': '2026-12-12T04:00:00Z',
+          'community': null,
+          'score': null,
+          'comments': null,
+        },
+      ],
+      'platform_counts_24h': {'rss': 48, 'reddit': 12},
+      'sources': [
+        {'platform': 'rss', 'online': true},
+      ],
+      'generated_at': '2026-12-12T05:00:00Z',
+    });
+  }
+  if (o.method == 'GET' &&
+      path == '/trading/exchange-keys/cred-1/deposit-address') {
+    return _jsonResponse(200, {
+      'coin': 'USDT',
+      'network': 'TRC20',
+      'address': 'TDemoAddress123456',
+      'tag': null,
+      'exchange': 'binance',
+    });
+  }
   return _jsonResponse(404, {'message': 'unmocked ${o.method} $path'});
 }
 
@@ -696,6 +880,76 @@ void main() {
     expect(ingestion.workerOnline, isTrue);
     expect(ingestion.sources.single.label, 'CoinGecko');
     expect(ingestion.sources.single.eventsPerMinute, Decimal.parse('4.5'));
+  });
+
+  test('KYC, dataset explorer, live feeds and deposit address parse', () async {
+    gw.setTokens(const TokenPair(accessToken: 'a', refreshToken: 'r'));
+
+    final kycStatus = (await gw.getKycStatus()).valueOrNull!;
+    expect(kycStatus.kycStatus, 'pending');
+    expect(kycStatus.latestSubmission!.idNumber, 'AB1234567');
+
+    final submitted = (await gw.submitKyc(
+      const KycSubmitRequest(
+        legalFullName: 'Researcher One',
+        dateOfBirth: '1995-04-12',
+        nationality: 'PK',
+        countryOfResidence: 'PK',
+        addressLine: '1 University Road',
+        city: 'Islamabad',
+        postalCode: '44000',
+        idType: 'passport',
+        idNumber: 'AB1234567',
+        idFrontData: 'ZGVtbw==',
+        selfieData: 'ZGVtbw==',
+        sourceOfFunds: 'salary',
+      ),
+    )).valueOrNull!;
+    expect(submitted.status, 'pending');
+
+    final submissions = (await gw.getKycSubmissions()).valueOrNull!;
+    expect(submissions.items.single.userEmail, 'researcher@example.com');
+
+    final detail = (await gw.getKycSubmission('kyc-1')).valueOrNull!;
+    expect(detail.id, 'kyc-1');
+
+    final reviewed = (await gw.reviewKyc(
+      'kyc-1',
+      decision: 'approve',
+      reviewNotes: 'Looks good',
+    )).valueOrNull!;
+    expect(reviewed.status, 'approved');
+    final reviewBody =
+        adapter.requests
+                .lastWhere(
+                  (r) => r.method == 'POST' && r.path.endsWith('/review'),
+                )
+                .data
+            as Map<String, dynamic>;
+    expect(reviewBody['decision'], 'approve');
+    expect(reviewBody['review_notes'], 'Looks good');
+
+    final collections = (await gw.getDatasetCollections()).valueOrNull!;
+    expect(collections.single.name, 'users');
+    expect(collections.single.count, 128);
+
+    final dataset = (await gw.getDatasetPage('users')).valueOrNull!;
+    expect(dataset.total, 128);
+    expect(dataset.items.single['email'], 'researcher@example.com');
+
+    final exported = (await gw.exportDataset(
+      'users',
+      format: 'csv',
+    )).valueOrNull!;
+    expect(exported, contains('id,email'));
+
+    final feeds = (await gw.getLiveFeeds()).valueOrNull!;
+    expect(feeds.items.single.platform, 'rss');
+    expect(feeds.platformCounts24h['rss'], 48);
+
+    final deposit = (await gw.getDepositAddress('cred-1')).valueOrNull!;
+    expect(deposit.network, 'TRC20');
+    expect(deposit.address, 'TDemoAddress123456');
   });
 
   test('single-flight refresh retries concurrent 401s once', () async {

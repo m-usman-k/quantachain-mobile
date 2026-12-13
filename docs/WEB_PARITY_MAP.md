@@ -28,6 +28,11 @@
 | Price flash animation | `globals.css` keyframes | – | – | – | skipped (cosmetic; not required for data parity) | – |
 | Admin console `/admin/*` (Health, Sources & Jobs, Models & Policies, Users, Audit & Logs) | `src/app/admin/*`, `src/components/layout/AdminShell.tsx` | `/admin/*` (see `BACKEND_CONTRACT.md`) | `AdminShell` + 5 admin screens; entered from More → Admin Console or the Administrator login option | `lib/features/admin/presentation/*` | done | no (mock widget tests only; no admin credentials for the live server) |
 | Admin sign-in option | `src/app/auth/login/page.tsx` + `AdminShell` guard | `POST /auth/login` | `SignInScreen` Researcher/Administrator toggle; non-admins get the access-required card | `lib/features/auth/presentation/auth_screens.dart`, `lib/features/admin/presentation/admin_shell.dart` | done | no |
+| KYC review queue (new backend endpoints, no website page yet) | – | `GET /admin/kyc`, `/admin/kyc/{id}`, `POST /admin/kyc/{id}/review` | Users → KYC Submissions card + review sheet | `lib/features/admin/presentation/admin_users_screen.dart` | done | no (mock) |
+| Dataset explorer (new backend endpoints) | – | `GET /admin/dataset/collections`, `/admin/dataset/{collection}`, `/export` | Audit → Dataset Explorer card | `lib/features/admin/presentation/admin_audit_screen.dart` | done | no (mock) |
+| Unified live feeds (new backend endpoints) | – | `GET /admin/feeds/live` | Sources → Live Intelligence Feeds card | `lib/features/admin/presentation/admin_sources_screen.dart` | done | no (mock) |
+| KYC status for the signed-in user (new backend endpoints) | – | `GET /auth/kyc/status`, `POST /auth/kyc/submit` | Settings → Security → Identity Verification card (status only) | `lib/features/settings/presentation/settings_screen.dart` | partial (status shown; document upload needs file inputs) | no |
+| USDT deposit address (new backend endpoint) | – | `GET /trading/exchange-keys/{id}/deposit-address` | Gateway only (live exchange keys are hidden while `live_enabled=false`) | `lib/core/backend/backend_gateway.dart` | done | no |
 
 ## Auth
 

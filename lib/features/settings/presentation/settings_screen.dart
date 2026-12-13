@@ -56,6 +56,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   List<AuditLogPublic> _audit = [];
   String? _mfaSecret;
   String? _createdKeySecret;
+  KycStatusResponse? _kycStatus;
   String? _feedback;
   bool _feedbackError = false;
   bool _loading = true;
@@ -111,12 +112,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final sessions = await gateway.getSessions();
     final keys = await gateway.getApiKeys();
     final audit = await gateway.getAudit(limit: 15);
+    final kyc = await gateway.getKycStatus();
     if (!mounted) return;
     setState(() {
       _alerts = notifications.valueOrNull?.items ?? [];
       _sessions = sessions.valueOrNull ?? [];
       _apiKeys = keys.valueOrNull ?? [];
       _audit = audit.valueOrNull?.items ?? [];
+      _kycStatus = kyc.valueOrNull;
       _loading = false;
     });
   }
@@ -656,9 +659,62 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Widget _securityTab(AppColors c, UserPublic user) {
+    final kyc = _kycStatus;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        AppCard(
+          title: 'Identity Verification (KYC)',
+          subtitle: 'Required for regulated account actions',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    'Verification status',
+                    style: AppText.caption.copyWith(color: c.textSecondary),
+                  ),
+                  const Spacer(),
+                  AppBadge(
+                    kyc?.kycStatus ?? 'not_submitted',
+                    tone: switch (kyc?.kycStatus) {
+                      'approved' => AppBadgeTone.success,
+                      'pending' => AppBadgeTone.warning,
+                      'rejected' => AppBadgeTone.danger,
+                      _ => AppBadgeTone.neutral,
+                    },
+                  ),
+                ],
+              ),
+              if (kyc?.kycVerifiedAt != null)
+                Text(
+                  'Verified ${formatUtcDate(kyc!.kycVerifiedAt)}',
+                  style: AppText.mono.copyWith(color: c.textMuted, fontSize: 9),
+                ),
+              if (kyc?.latestSubmission != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  'Latest submission: '
+                  '${formatUtcDate(kyc!.latestSubmission!.submittedAt)}',
+                  style: AppText.captionSmall.copyWith(color: c.textMuted),
+                ),
+                if (kyc.latestSubmission!.rejectionReason != null)
+                  Text(
+                    'Reason: ${kyc.latestSubmission!.rejectionReason}',
+                    style: AppText.captionSmall.copyWith(color: c.negative),
+                  ),
+              ],
+              const SizedBox(height: 6),
+              Text(
+                'Document submission is handled by the back office; this '
+                'screen shows the review status.',
+                style: AppText.captionSmall.copyWith(color: c.textMuted),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
         AppCard(
           title: 'Two-Factor Authentication (TOTP)',
           subtitle: 'Authenticator app verification',

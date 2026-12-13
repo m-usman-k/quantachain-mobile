@@ -1,8 +1,8 @@
 # QuantaChain Backend — FastAPI API Reference
 
-> Auto-generated from the live OpenAPI 3.1 spec at `http://16.16.208.80/openapi.json`.
-> Source docs: `http://16.16.208.80/docs` (Swagger UI) · `http://16.16.208.80/redoc` (ReDoc).
-> Generated: 2026-12-12T05:15:18.349Z
+> Auto-generated from the live OpenAPI 3.1 spec at `https://16.16.208.80.nip.io/openapi.json`.
+> Source docs: `https://16.16.208.80.nip.io/docs` (Swagger UI) · `https://16.16.208.80.nip.io/redoc` (ReDoc).
+> Generated: 2026-12-12T15:42:11.176Z
 
 ## Overview
 
@@ -10,7 +10,7 @@
 - **Version:** 0.1.0
 - **OpenAPI:** 3.1.0
 - **Base URL:** `http://16.16.208.80` (no `servers` block in spec)
-- **Paths:** 132 · **Operations:** 149 · **Tags:** 11 · **Schemas:** 188
+- **Paths:** 142 · **Operations:** 159 · **Tags:** 11 · **Schemas:** 200
 - **Auth:** HTTP Bearer JWT (`HTTPBearer`). Public routes are `/health*`, `/api/v1/auth/register`, `/api/v1/auth/login`, `/api/v1/auth/refresh`, `/api/v1/auth/password/forgot`, `/api/v1/auth/password/reset`, `/api/v1/auth/mfa/verify`.
 - **Path convention:** the Flutter client calls the `/api/v1/*` prefixed routes (`BackendConfig.apiVersion = /api/v1`). Unprefixed `/health*` probes are infra-only.
 
@@ -20,7 +20,7 @@
 To target this backend, run with:
 
 ```bash
-flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://16.16.208.80 --dart-define=WS_BASE_URL=ws://16.16.208.80
+flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=https://16.16.208.80.nip.io --dart-define=WS_BASE_URL=wss://16.16.208.80.nip.io
 ```
 
 ### Security scheme
@@ -31,8 +31,8 @@ flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://16.16
 
 | Tag | Operations |
 |---|---|
-| [admin](#admin) | 26 |
-| [auth](#auth) | 24 |
+| [admin](#admin) | 33 |
+| [auth](#auth) | 26 |
 | [fraud](#fraud) | 12 |
 | [health](#health) | 6 |
 | [market](#market) | 15 |
@@ -41,7 +41,7 @@ flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://16.16
 | [prediction](#prediction) | 15 |
 | [research](#research) | 13 |
 | [sentiment](#sentiment) | 6 |
-| [trading](#trading) | 16 |
+| [trading](#trading) | 17 |
 
 ## Endpoint matrix
 
@@ -52,11 +52,18 @@ flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://16.16
 | `GET` | `/api/v1/admin/audit-logs` | Immutable audit trail | admin |
 | `GET` | `/api/v1/admin/audit-logs/export` | Export audit logs as CSV or JSON | admin |
 | `GET` | `/api/v1/admin/audit-logs/verify` | Verify the audit hash chain | admin |
+| `GET` | `/api/v1/admin/dataset/{collection}` | Traverse and filter any collection (secrets redacted) | admin |
+| `GET` | `/api/v1/admin/dataset/{collection}/export` | Export collection slice as redacted JSON or CSV | admin |
+| `GET` | `/api/v1/admin/dataset/collections` | List all MongoDB collections and counts | admin |
+| `GET` | `/api/v1/admin/feeds/live` | Unified live feed from RSS, NewsAPI, Reddit, X and Bluesky | admin |
 | `GET` | `/api/v1/admin/health` | Centralised health dashboard | admin |
 | `GET` | `/api/v1/admin/jobs` | Scheduler jobs and their state | admin |
 | `POST` | `/api/v1/admin/jobs/{name}/pause` | Pause Job | admin |
 | `POST` | `/api/v1/admin/jobs/{name}/resume` | Resume Job | admin |
 | `POST` | `/api/v1/admin/jobs/{name}/run` | Ask the worker to run a job immediately | admin |
+| `GET` | `/api/v1/admin/kyc` | List KYC submissions for admin review | admin |
+| `GET` | `/api/v1/admin/kyc/{submission_id}` | Full KYC submission with documents | admin |
+| `POST` | `/api/v1/admin/kyc/{submission_id}/review` | Approve or reject KYC submission | admin |
 | `GET` | `/api/v1/admin/logs/export` | Export recent application + ingestion logs | admin |
 | `GET` | `/api/v1/admin/logs/recent` | Recent application log records | admin |
 | `GET` | `/api/v1/admin/models` | AI model controls (pause / override) | admin |
@@ -77,6 +84,8 @@ flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://16.16
 | `POST` | `/api/v1/auth/api-keys` | Create an API key | auth |
 | `DELETE` | `/api/v1/auth/api-keys/{key_id}` | Revoke an API key | auth |
 | `GET` | `/api/v1/auth/audit` | My audit trail | auth |
+| `GET` | `/api/v1/auth/kyc/status` | Current user KYC status and latest submission | auth |
+| `POST` | `/api/v1/auth/kyc/submit` | Submit identity verification documents for admin review | auth |
 | `POST` | `/api/v1/auth/login` | Log in; returns tokens or an MFA challenge | auth |
 | `POST` | `/api/v1/auth/logout` | Revoke the current or all sessions | auth |
 | `DELETE` | `/api/v1/auth/me` | Delete user account and revoke all sessions | auth |
@@ -183,6 +192,7 @@ flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://16.16
 | `GET` | `/api/v1/trading/exchange-keys` | List Keys | trading |
 | `POST` | `/api/v1/trading/exchange-keys` | Store exchange API keys (encrypted at rest) | trading |
 | `DELETE` | `/api/v1/trading/exchange-keys/{credential_id}` | Delete Key | trading |
+| `GET` | `/api/v1/trading/exchange-keys/{credential_id}/deposit-address` | Fetch a USDT-only deposit address from the connected exchange | trading |
 | `POST` | `/api/v1/trading/exchange-keys/{credential_id}/verify` | Verify Key | trading |
 | `GET` | `/api/v1/trading/fills` | List Fills | trading |
 | `GET` | `/api/v1/trading/mode` | Trading capabilities (paper always on, live behind a kill switch) | trading |
@@ -301,6 +311,93 @@ flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://16.16
 | 200 | AuditChainVerification | Successful Response |
 | 422 | HTTPValidationError | Validation Error |
 
+### `GET /api/v1/admin/dataset/{collection}`
+
+**Summary:** Traverse and filter any collection (secrets redacted)
+**operationId:** `dataset_rows_api_v1_admin_dataset__collection__get`
+
+**Parameters:**
+
+| Name | In | Required | Type | Notes |
+|---|---|---|---|---|
+| `collection` | path | yes | string |   |
+| `page` | query | no | integer | default=1, min=1  |
+| `page_size` | query | no | integer | default=25, min=1, max=100  |
+| `q` | query | no | string \| null |   |
+| `sort_by` | query | no | string \| null |   |
+| `sort_dir` | query | no | string | default="desc", pattern=^(asc|desc)$  |
+| `filter_field` | query | no | string \| null |   |
+| `filter_value` | query | no | string \| null |   |
+| `X-API-Key` | header | no | string \| null |   |
+
+**Responses:**
+
+| Status | Schema | Description |
+|---|---|---|
+| 200 | DatasetPageOut | Successful Response |
+| 422 | HTTPValidationError | Validation Error |
+
+### `GET /api/v1/admin/dataset/{collection}/export`
+
+**Summary:** Export collection slice as redacted JSON or CSV
+**operationId:** `dataset_export_api_v1_admin_dataset__collection__export_get`
+
+**Parameters:**
+
+| Name | In | Required | Type | Notes |
+|---|---|---|---|---|
+| `collection` | path | yes | string |   |
+| `format` | query | no | string | default="json", pattern=^(json|csv)$  |
+| `limit` | query | no | integer | default=1000, min=1, max=2000  |
+| `X-API-Key` | header | no | string \| null |   |
+
+**Responses:**
+
+| Status | Schema | Description |
+|---|---|---|
+| 200 | object | Successful Response |
+| 422 | HTTPValidationError | Validation Error |
+
+### `GET /api/v1/admin/dataset/collections`
+
+**Summary:** List all MongoDB collections and counts
+**operationId:** `dataset_collections_api_v1_admin_dataset_collections_get`
+
+**Parameters:**
+
+| Name | In | Required | Type | Notes |
+|---|---|---|---|---|
+| `X-API-Key` | header | no | string \| null |   |
+
+**Responses:**
+
+| Status | Schema | Description |
+|---|---|---|
+| 200 | array<DatasetCollectionInfo> | Successful Response |
+| 422 | HTTPValidationError | Validation Error |
+
+### `GET /api/v1/admin/feeds/live`
+
+**Summary:** Unified live feed from RSS, NewsAPI, Reddit, X and Bluesky
+**operationId:** `live_feeds_api_v1_admin_feeds_live_get`
+
+**Parameters:**
+
+| Name | In | Required | Type | Notes |
+|---|---|---|---|---|
+| `platform` | query | no | string \| null |   |
+| `symbol` | query | no | string \| null |   |
+| `q` | query | no | string \| null |   |
+| `limit` | query | no | integer | default=50, min=1, max=200  |
+| `X-API-Key` | header | no | string \| null |   |
+
+**Responses:**
+
+| Status | Schema | Description |
+|---|---|---|
+| 200 | LiveFeedResponse | Successful Response |
+| 422 | HTTPValidationError | Validation Error |
+
 ### `GET /api/v1/admin/health`
 
 **Summary:** Centralised health dashboard
@@ -392,6 +489,74 @@ flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://16.16
 | Status | Schema | Description |
 |---|---|---|
 | 200 | JobOut | Successful Response |
+| 422 | HTTPValidationError | Validation Error |
+
+### `GET /api/v1/admin/kyc`
+
+**Summary:** List KYC submissions for admin review
+**operationId:** `list_kyc_api_v1_admin_kyc_get`
+
+**Parameters:**
+
+| Name | In | Required | Type | Notes |
+|---|---|---|---|---|
+| `status` | query | no | KycStatus \| null |   |
+| `q` | query | no | string \| null |   |
+| `limit` | query | no | integer | default=50, min=1, max=500 Page size |
+| `offset` | query | no | integer | default=0, min=0 Items to skip |
+| `X-API-Key` | header | no | string \| null |   |
+
+**Responses:**
+
+| Status | Schema | Description |
+|---|---|---|
+| 200 | Page_KycSubmissionAdminOut_ | Successful Response |
+| 422 | HTTPValidationError | Validation Error |
+
+### `GET /api/v1/admin/kyc/{submission_id}`
+
+**Summary:** Full KYC submission with documents
+**operationId:** `get_kyc_api_v1_admin_kyc__submission_id__get`
+
+**Parameters:**
+
+| Name | In | Required | Type | Notes |
+|---|---|---|---|---|
+| `submission_id` | path | yes | string |   |
+| `X-API-Key` | header | no | string \| null |   |
+
+**Responses:**
+
+| Status | Schema | Description |
+|---|---|---|
+| 200 | KycSubmissionAdminOut | Successful Response |
+| 422 | HTTPValidationError | Validation Error |
+
+### `POST /api/v1/admin/kyc/{submission_id}/review`
+
+**Summary:** Approve or reject KYC submission
+**operationId:** `review_kyc_api_v1_admin_kyc__submission_id__review_post`
+
+**Parameters:**
+
+| Name | In | Required | Type | Notes |
+|---|---|---|---|---|
+| `submission_id` | path | yes | string |   |
+| `X-API-Key` | header | no | string \| null |   |
+
+**Request body:** `KycReviewRequest`
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `decision` | enum("approved", "rejected") | yes |   |
+| `review_notes` | string \| null | no |   |
+| `rejection_reason` | string \| null | no |   |
+
+**Responses:**
+
+| Status | Schema | Description |
+|---|---|---|
+| 200 | KycSubmissionAdminOut | Successful Response |
 | 422 | HTTPValidationError | Validation Error |
 
 ### `GET /api/v1/admin/logs/export`
@@ -806,6 +971,60 @@ flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://16.16
 | Status | Schema | Description |
 |---|---|---|
 | 200 | Page_AuditLogPublic_ | Successful Response |
+| 422 | HTTPValidationError | Validation Error |
+
+### `GET /api/v1/auth/kyc/status`
+
+**Summary:** Current user KYC status and latest submission
+**operationId:** `kyc_status_api_v1_auth_kyc_status_get`
+
+**Parameters:**
+
+| Name | In | Required | Type | Notes |
+|---|---|---|---|---|
+| `X-API-Key` | header | no | string \| null |   |
+
+**Responses:**
+
+| Status | Schema | Description |
+|---|---|---|
+| 200 | KycStatusResponse | Successful Response |
+| 422 | HTTPValidationError | Validation Error |
+
+### `POST /api/v1/auth/kyc/submit`
+
+**Summary:** Submit identity verification documents for admin review
+**operationId:** `kyc_submit_api_v1_auth_kyc_submit_post`
+
+**Parameters:**
+
+| Name | In | Required | Type | Notes |
+|---|---|---|---|---|
+| `X-API-Key` | header | no | string \| null |   |
+
+**Request body:** `KycSubmitRequest`
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `legal_full_name` | string | yes | minLen=2, maxLen=150  |
+| `date_of_birth` | string | yes | minLen=8, maxLen=20 YYYY-MM-DD |
+| `nationality` | string | yes | minLen=2, maxLen=80  |
+| `country_of_residence` | string | yes | minLen=2, maxLen=80  |
+| `address_line` | string | yes | minLen=4, maxLen=250  |
+| `city` | string | yes | minLen=2, maxLen=100  |
+| `postal_code` | string | yes | minLen=2, maxLen=32  |
+| `id_type` | enum("passport", "national_id", "drivers_license") | yes |   |
+| `id_number` | string | yes | minLen=4, maxLen=64  |
+| `id_front_data` | string | yes | minLen=20, maxLen=4200000  |
+| `id_back_data` | string \| null | no |   |
+| `selfie_data` | string | yes | minLen=20, maxLen=4200000  |
+| `source_of_funds` | string | yes | minLen=2, maxLen=120  |
+
+**Responses:**
+
+| Status | Schema | Description |
+|---|---|---|
+| 201 | KycSubmissionPublic | Successful Response |
 | 422 | HTTPValidationError | Validation Error |
 
 ### `POST /api/v1/auth/login`
@@ -2885,6 +3104,26 @@ flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://16.16
 | 204 | — | Successful Response |
 | 422 | HTTPValidationError | Validation Error |
 
+### `GET /api/v1/trading/exchange-keys/{credential_id}/deposit-address`
+
+**Summary:** Fetch a USDT-only deposit address from the connected exchange
+**operationId:** `usdt_deposit_address_api_v1_trading_exchange_keys__credential_id__deposit_address_get`
+
+**Parameters:**
+
+| Name | In | Required | Type | Notes |
+|---|---|---|---|---|
+| `credential_id` | path | yes | string |   |
+| `network` | query | no | string | default="TRC20" USDT network (TRC20, ERC20, BEP20, SOL, ARBITRUM) |
+| `X-API-Key` | header | no | string \| null |   |
+
+**Responses:**
+
+| Status | Schema | Description |
+|---|---|---|
+| 200 | UsdtDepositAddressOut | Successful Response |
+| 422 | HTTPValidationError | Validation Error |
+
 ### `POST /api/v1/trading/exchange-keys/{credential_id}/verify`
 
 **Summary:** Verify Key
@@ -3155,7 +3394,7 @@ flutter run --dart-define=USE_MOCK=false --dart-define=API_BASE_URL=http://16.16
 
 ## Component schemas
 
-Total: 188. Field types below; `?` marks optional.
+Total: 200. Field types below; `?` marks optional.
 
 ### AccuracyBucket
 
@@ -3518,6 +3757,27 @@ Login result: either tokens, or an MFA challenge to complete first.
 | `ping_ms` | number \| null | yes |   |
 | `version` | string \| null | yes |   |
 | `stats` | object<object> \| null | yes |   |
+
+### DatasetCollectionInfo
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `name` | string | yes |   |
+| `count` | integer | yes |   |
+| `is_timeseries` | boolean |  | default=false  |
+| `sample_fields` | array<string> |  |   |
+
+### DatasetPageOut
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `collection` | string | yes |   |
+| `items` | array<object<object>> | yes |   |
+| `total` | integer | yes |   |
+| `page` | integer | yes |   |
+| `page_size` | integer | yes |   |
+| `pages` | integer | yes |   |
+| `fields` | array<string> |  |   |
 
 ### DeleteAccountRequest
 
@@ -3920,6 +4180,93 @@ One scanner detection. ``swc`` is set for SWC-registry weaknesses, ``None`` for 
 | `run_requested_at` | string (date-time) \| null |  |   |
 | `updated_at` | string (date-time) \| null |  |   |
 
+### KycReviewRequest
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `decision` | enum("approved", "rejected") | yes |   |
+| `review_notes` | string \| null |  |   |
+| `rejection_reason` | string \| null |  |   |
+
+### KycStatus
+
+**Enum:** `"not_submitted"`, `"pending"`, `"approved"`, `"rejected"`
+
+### KycStatusResponse
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `kyc_status` | KycStatus | yes |   |
+| `kyc_verified_at` | string (date-time) \| null | yes |   |
+| `latest_submission` | KycSubmissionPublic \| null |  |   |
+
+### KycSubmissionAdminOut
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `id` | string | yes |   |
+| `user_id` | string | yes |   |
+| `user_email` | string | yes |   |
+| `status` | KycStatus | yes |   |
+| `legal_full_name` | string | yes |   |
+| `date_of_birth` | string | yes |   |
+| `nationality` | string | yes |   |
+| `country_of_residence` | string | yes |   |
+| `address_line` | string | yes |   |
+| `city` | string | yes |   |
+| `postal_code` | string | yes |   |
+| `id_type` | string | yes |   |
+| `id_number` | string | yes |   |
+| `id_front_data` | string \| null |  |   |
+| `id_back_data` | string \| null |  |   |
+| `selfie_data` | string \| null |  |   |
+| `source_of_funds` | string | yes |   |
+| `submitted_at` | string (date-time) | yes |   |
+| `reviewed_at` | string (date-time) \| null |  |   |
+| `reviewed_by` | string \| null |  |   |
+| `reviewer_email` | string \| null |  |   |
+| `review_notes` | string \| null |  |   |
+| `rejection_reason` | string \| null |  |   |
+
+### KycSubmissionPublic
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `id` | string | yes |   |
+| `status` | KycStatus | yes |   |
+| `legal_full_name` | string | yes |   |
+| `date_of_birth` | string | yes |   |
+| `nationality` | string | yes |   |
+| `country_of_residence` | string | yes |   |
+| `address_line` | string | yes |   |
+| `city` | string | yes |   |
+| `postal_code` | string | yes |   |
+| `id_type` | string | yes |   |
+| `id_number` | string | yes |   |
+| `source_of_funds` | string | yes |   |
+| `submitted_at` | string (date-time) | yes |   |
+| `reviewed_at` | string (date-time) \| null | yes |   |
+| `review_notes` | string \| null | yes |   |
+| `rejection_reason` | string \| null | yes |   |
+
+### KycSubmitRequest
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `legal_full_name` | string | yes | minLen=2, maxLen=150  |
+| `date_of_birth` | string | yes | minLen=8, maxLen=20 YYYY-MM-DD |
+| `nationality` | string | yes | minLen=2, maxLen=80  |
+| `country_of_residence` | string | yes | minLen=2, maxLen=80  |
+| `address_line` | string | yes | minLen=4, maxLen=250  |
+| `city` | string | yes | minLen=2, maxLen=100  |
+| `postal_code` | string | yes | minLen=2, maxLen=32  |
+| `id_type` | enum("passport", "national_id", "drivers_license") | yes |   |
+| `id_number` | string | yes | minLen=4, maxLen=64  |
+| `id_front_data` | string | yes | minLen=20, maxLen=4200000  |
+| `id_back_data` | string \| null |  |   |
+| `selfie_data` | string | yes | minLen=20, maxLen=4200000  |
+| `source_of_funds` | string | yes | minLen=2, maxLen=120  |
+
 ### LibraryOut
 
 | Field | Type | Req | Notes |
@@ -3929,6 +4276,34 @@ One scanner detection. ``swc`` is set for SWC-registry weaknesses, ``None`` for 
 | `trending_topics` | array<object<object>> | yes |   |
 | `latest_insight` | InsightOut \| null | yes |   |
 | `assistant_mode` | string | yes |   |
+
+### LiveFeedItem
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `id` | string | yes |   |
+| `platform` | string | yes |   |
+| `source_name` | string | yes |   |
+| `title` | string | yes |   |
+| `summary` | string \| null |  |   |
+| `url` | string \| null |  |   |
+| `author` | string \| null |  |   |
+| `symbols` | array<string> |  |   |
+| `sentiment_label` | string \| null |  |   |
+| `sentiment_score` | number \| null |  |   |
+| `published_at` | string (date-time) | yes |   |
+| `community` | string \| null |  |   |
+| `score` | integer \| null |  |   |
+| `comments` | integer \| null |  |   |
+
+### LiveFeedResponse
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `items` | array<LiveFeedItem> | yes |   |
+| `platform_counts_24h` | object<integer> | yes |   |
+| `sources` | array<object<object>> | yes |   |
+| `generated_at` | string (date-time) | yes |   |
 
 ### LogLine
 
@@ -4341,6 +4716,15 @@ One scanner detection. ``swc`` is set for SWC-registry weaknesses, ``None`` for 
 | Field | Type | Req | Notes |
 |---|---|---|---|
 | `items` | array<GeoEventOut> | yes |   |
+| `total` | integer | yes |   |
+| `limit` | integer | yes |   |
+| `offset` | integer | yes |   |
+
+### Page_KycSubmissionAdminOut_
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `items` | array<KycSubmissionAdminOut> | yes |   |
 | `total` | integer | yes |   |
 | `limit` | integer | yes |   |
 | `offset` | integer | yes |   |
@@ -4967,6 +5351,7 @@ One scanner detection. ``swc`` is set for SWC-registry weaknesses, ``None`` for 
 |---|---|---|---|
 | `paper` | boolean |  | default=true  |
 | `live_enabled` | boolean | yes |   |
+| `kyc_required_for_live` | boolean |  | default=true  |
 | `supported_exchanges` | array<string> | yes |   |
 | `default_exchange` | string | yes |   |
 | `quote_asset` | string | yes |   |
@@ -5009,6 +5394,16 @@ One scanner detection. ``swc`` is set for SWC-registry weaknesses, ``None`` for 
 |---|---|---|---|
 | `unread` | integer | yes |   |
 
+### UsdtDepositAddressOut
+
+| Field | Type | Req | Notes |
+|---|---|---|---|
+| `coin` | string |  | default="USDT"  |
+| `network` | string | yes |   |
+| `address` | string | yes |   |
+| `tag` | string \| null |  |   |
+| `exchange` | string | yes |   |
+
 ### UserAdminOut
 
 | Field | Type | Req | Notes |
@@ -5019,6 +5414,8 @@ One scanner detection. ``swc`` is set for SWC-registry weaknesses, ``None`` for 
 | `role` | Role | yes |   |
 | `is_active` | boolean | yes |   |
 | `is_verified` | boolean | yes |   |
+| `kyc_status` | KycStatus |  | default="not_submitted"  |
+| `kyc_verified_at` | string (date-time) \| null |  |   |
 | `mfa_enabled` | boolean | yes |   |
 | `oauth_providers` | array<string> | yes |   |
 | `api_keys` | integer | yes |   |
@@ -5055,6 +5452,8 @@ One scanner detection. ``swc`` is set for SWC-registry weaknesses, ``None`` for 
 | `role` | Role | yes |   |
 | `is_active` | boolean | yes |   |
 | `is_verified` | boolean | yes |   |
+| `kyc_status` | KycStatus |  | default="not_submitted"  |
+| `kyc_verified_at` | string (date-time) \| null |  |   |
 | `mfa_enabled` | boolean | yes |   |
 | `oauth_providers` | array<string> | yes |   |
 | `preferences` | UserPreferences | yes |   |

@@ -9,7 +9,10 @@ flutter pub get
 flutter analyze
 flutter test
 
-# Against the FastAPI backend (Android emulator → PC host):
+# Against the FastAPI backend (deployed backend is the default):
+flutter run
+
+# Local backend instead (Android emulator → PC host):
 flutter run \
   --dart-define=API_BASE_URL=http://10.0.2.2:8000 \
   --dart-define=WS_BASE_URL=ws://10.0.2.2:8000
@@ -25,14 +28,23 @@ flutter run --dart-define=USE_MOCK=true
 flutter build apk --release      # Android APK (com.quantachain.mobile)
 ```
 
+## Test
+
+```bash
+flutter test                          # unit, widget and golden tests (test/)
+flutter test integration_test -d <id>  # end-to-end tests on a device (integration_test/)
+```
+
+See `integration_test/README.md` for details.
+
 Platforms: Android (minSdk 23, applicationId `com.quantachain.mobile`) and iOS 15+ (deferred). Portrait only. Release APK signing optionally reads `android/key.properties` and falls back to debug signing when absent.
 
 ## Configuration (`--dart-define`)
 
 | Key | Default | Purpose |
 |---|---|---|
-| `API_BASE_URL` | `http://10.0.2.2:8000` | FastAPI host (the app appends `/api/v1`) |
-| `WS_BASE_URL` | `ws://10.0.2.2:8000` | WebSocket host |
+| `API_BASE_URL` | `https://16.16.208.80.nip.io` | FastAPI host (the app appends `/api/v1`) |
+| `WS_BASE_URL` | `wss://16.16.208.80.nip.io` | WebSocket host |
 | `USE_MOCK` | `false` | Use the deterministic mock gateway |
 | `STALE_MARKET_SECONDS` | `10` | Market feed considered stale after this |
 | `STALE_QUOTE_SECONDS` | `5` | Paper orders blocked when the quote is older |

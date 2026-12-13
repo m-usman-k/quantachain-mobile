@@ -37,6 +37,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Failure? _error;
   StreamSubscription<Map<String, BinanceLiveTicker>>? _tickerSub;
   String _tickerKey = '';
+  Timer? _uiTimer;
+  Timer? _restPoll;
+  List<String> _symbols = const [];
+  bool _pollingTickers = false;
 
   BackendGateway get _gateway => ref.read(backendGatewayProvider);
 
@@ -50,6 +54,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void dispose() {
     _tickerSub?.cancel();
+    _uiTimer?.cancel();
+    _restPoll?.cancel();
     super.dispose();
   }
 
@@ -59,9 +65,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _error = null;
     });
     final gateway = _gateway;
-    final overview = await gateway.getMarketOverview(limit: 10);
-    final assets = await gateway.getMarketAssets(tab: 'hot', limit: 20);
-    final news = await gateway.getMarketNews(limit: 4);
+    final overviewF = gateway.getMarketOverview(limit: 10);
+    final assetsF = gateway.getMarketAssets(tab: 'hot', limit: 20);
+    final newsF = gateway.getMarketNews(limit: 4);
+    final overview = await overviewF;
+    final assets = await assetsF;
+    final news = await newsF;
 
     var failure = overview.errorOrNull;
     failure ??= assets.errorOrNull;
@@ -82,7 +91,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _loading = false;
       _error = failure;
     });
+    _symbols = symbols;
+    _startRestPoll();
     _syncTickerStream(symbols);
+  }
+
+  /// Coalesces rapid ticker batches into at most one rebuild per window.
+  /// The raw stream can push several batches per second; rebuilding the whole
+  /// screen that often is what made prices look stuck on slow devices.
+  void _scheduleUiUpdate() {
+    _uiTimer ??= Timer(const Duration(milliseconds: 750), () {
+      _uiTimer = null;
+      if (mounted) setState(() {});
+    });
+  }
+
+  /// REST fallback: keeps values fresh even if the WebSocket stalls silently.
+  void _startRestPoll() {
+    _restPoll?.cancel();
+    _restPoll = Timer.periodic(const Duration(seconds: 10), (_) async {
+      if (!mounted || _symbols.isEmpty || _pollingTickers) return;
+      _pollingTickers = true;
+      final tickers = await _gateway.fetchBinanceTickers24h(_symbols);
+      _pollingTickers = false;
+      if (!mounted || tickers.isEmpty) return;
+      _restTickers = {..._restTickers, ...tickers};
+      _scheduleUiUpdate();
+    });
   }
 
   Future<void> _loadHero() async {
@@ -108,15 +143,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _tickerSub?.cancel();
     _tickerSub = _gateway.binanceTickerStream(unique).listen((tickers) {
       if (!mounted) return;
-      setState(() => _wsTickers = {..._wsTickers, ...tickers});
+      _wsTickers = {..._wsTickers, ...tickers};
+      _scheduleUiUpdate();
     });
+  }
+
+  /// Freshest source per symbol: WS normally wins, REST fills gaps/stalls.
+  BinanceLiveTicker? _liveTicker(String symbol) {
+    final ws = _wsTickers[symbol];
+    final rest = _restTickers[symbol];
+    if (ws == null) return rest;
+    if (rest == null) return ws;
+    return rest.updatedAt.isAfter(ws.updatedAt) ? rest : ws;
   }
 
   List<AssetRow> get _mergedAssets {
     final rows = _baseAssets.isEmpty ? _fallbackRows() : _baseAssets;
     final merged = rows.map((row) {
       final sym = BinanceMarketData.baseSymbolFromPair(row.symbol);
-      final live = _wsTickers[sym] ?? _restTickers[sym];
+      final live = _liveTicker(sym);
       if (live == null) return row.copyWith(symbol: sym);
       return row.copyWith(
         symbol: sym,
@@ -182,7 +227,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final heroAsset = _mergedAssets
         .where((a) => a.symbol == _heroPair)
         .firstOrNull;
-    final heroTicker = _wsTickers[_heroPair] ?? _restTickers[_heroPair];
+    final heroTicker = _liveTicker(_heroPair);
     final heroPrice = heroTicker?.price ?? heroAsset?.price;
     final heroChange =
         heroTicker?.change24hPct ?? heroAsset?.change24hPct ?? Decimal.zero;
@@ -465,9 +510,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           child: AssetRowTile(
                             asset: asset,
-                            ticker:
-                                _wsTickers[asset.symbol] ??
-                                _restTickers[asset.symbol],
+                            ticker: _liveTicker(asset.symbol),
                             onTap: () => context.go(AppRoutes.markets),
                             onTrade: () => context.go(AppRoutes.trade),
                           ),

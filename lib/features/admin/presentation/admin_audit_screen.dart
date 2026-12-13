@@ -21,6 +21,10 @@ class AdminAuditScreen extends ConsumerStatefulWidget {
 class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
   List<AdminAuditLogOut> _logs = [];
   List<AdminLogRecordOut> _appLogs = [];
+  List<DatasetCollectionInfo> _collections = [];
+  String? _selectedCollection;
+  DatasetPageOut? _datasetPage;
+  bool _datasetLoading = false;
   String? _verifyMsg;
   bool _loading = true;
   Timer? _timer;
@@ -47,12 +51,49 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
     final gateway = _gateway;
     final page = await gateway.getAuditLogs(limit: 50);
     final recent = await gateway.getRecentLogs(limit: 30);
+    final collections = await gateway.getDatasetCollections();
     if (!mounted) return;
     setState(() {
       _logs = page.valueOrNull?.items ?? [];
       _appLogs = recent.valueOrNull ?? [];
+      _collections = collections.valueOrNull ?? [];
       _loading = false;
     });
+  }
+
+  Future<void> _openCollection(String name, {int page = 1}) async {
+    setState(() {
+      _selectedCollection = name;
+      _datasetLoading = true;
+    });
+    final result = await _gateway.getDatasetPage(
+      name,
+      page: page,
+      pageSize: 10,
+    );
+    if (!mounted) return;
+    setState(() {
+      _datasetPage = result.valueOrNull;
+      _datasetLoading = false;
+    });
+  }
+
+  Future<void> _exportDataset(String format) async {
+    final collection = _selectedCollection;
+    if (collection == null) return;
+    final raw = await _gateway.exportDataset(collection, format: format);
+    if (!mounted) return;
+    switch (raw) {
+      case Success(:final value):
+        await ref
+            .read(reportShareServiceProvider)
+            .saveAndShare(
+              bytes: value.codeUnits,
+              filename: 'quantachain-$collection.$format',
+            );
+      case Err(:final error):
+        setState(() => _verifyMsg = error.message);
+    }
   }
 
   Future<void> _verify() async {
@@ -198,6 +239,119 @@ class _AdminAuditScreenState extends ConsumerState<AdminAuditScreen> {
                   ),
               ],
             ),
+          ),
+          const SizedBox(height: 10),
+          AppCard(
+            title: 'Dataset Explorer',
+            subtitle: 'Redacted MongoDB collection browser',
+            action: _selectedCollection == null
+                ? null
+                : Wrap(
+                    spacing: 4,
+                    children: [
+                      SecondaryButton(
+                        label: 'JSON',
+                        compact: true,
+                        icon: Icons.download,
+                        onPressed: () => _exportDataset('json'),
+                      ),
+                      SecondaryButton(
+                        label: 'CSV',
+                        compact: true,
+                        icon: Icons.download,
+                        onPressed: () => _exportDataset('csv'),
+                      ),
+                    ],
+                  ),
+            child: _collections.isEmpty
+                ? const DataStateView(
+                    state: DataStateKind.empty,
+                    title: 'No dataset collections available',
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        spacing: 4,
+                        runSpacing: 4,
+                        children: [
+                          for (final collection in _collections)
+                            MiniPill(
+                              label: '${collection.name} (${collection.count})',
+                              selected: _selectedCollection == collection.name,
+                              onTap: () => _openCollection(collection.name),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      if (_datasetLoading)
+                        const DataStateView(
+                          state: DataStateKind.loading,
+                          title: 'Loading collection…',
+                        )
+                      else if (_datasetPage != null) ...[
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '${_datasetPage!.collection} · '
+                                '${_datasetPage!.total} records · '
+                                'page ${_datasetPage!.page}/${_datasetPage!.pages}',
+                                style: AppText.mono.copyWith(
+                                  color: c.textMuted,
+                                  fontSize: 9,
+                                ),
+                              ),
+                            ),
+                            SecondaryButton(
+                              label: 'Prev',
+                              compact: true,
+                              onPressed: _datasetPage!.page <= 1
+                                  ? null
+                                  : () => _openCollection(
+                                      _datasetPage!.collection,
+                                      page: _datasetPage!.page - 1,
+                                    ),
+                            ),
+                            const SizedBox(width: 4),
+                            SecondaryButton(
+                              label: 'Next',
+                              compact: true,
+                              onPressed:
+                                  _datasetPage!.page >= _datasetPage!.pages
+                                  ? null
+                                  : () => _openCollection(
+                                      _datasetPage!.collection,
+                                      page: _datasetPage!.page + 1,
+                                    ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        for (final item in _datasetPage!.items.take(10)) ...[
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 6),
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: c.rail,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: c.border),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                for (final entry in item.entries.take(4))
+                                  KeyValueRow(
+                                    label: entry.key,
+                                    value: entry.value.toString(),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ],
+                  ),
           ),
           const SizedBox(height: 10),
           AppCard(

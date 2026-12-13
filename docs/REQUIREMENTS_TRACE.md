@@ -1,10 +1,5 @@
 # Requirements Trace
 
-> **Superseded for the web-parity rebuild (2026-12-12).** The app was rebuilt
-> against the QuantaChain website; the current requirement → screen → test
-> mapping lives in `docs/WEB_PARITY_MAP.md`. The rows below are kept for the
-> pre-parity history.
-
 | ID | Requirement | Screen(s) | Files | Test(s) | Status |
 |---|---|---|---|---|---|
 | M1-FE1 | Email/password sign in; Google and GitHub OAuth; JWT access and refresh tokens | Sign in | lib/features/auth/*, lib/core/backend/backend_gateway.dart | test/features/auth/*, integration_test/auth_flow_test.dart, integration_test/app_release_smoke_test.dart | Done |

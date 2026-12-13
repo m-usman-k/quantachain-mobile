@@ -148,6 +148,16 @@
 | Admin | GET | `/admin/audit-logs/verify` | – | `{ valid, checked, message? }` | admin | Audit |
 | Admin | GET | `/admin/audit-logs/export` | `?format=csv\|json` | raw text | admin | Audit |
 | Admin | GET | `/admin/logs/recent` | `?limit=` | `LogRecordOut[]` | admin | Audit |
+| KYC | GET | `/auth/kyc/status` | – | `{ kyc_status, kyc_verified_at, latest_submission }` | yes | Settings |
+| KYC | POST | `/auth/kyc/submit` | `KycSubmitRequest` | `KycSubmissionPublic` | yes | (gateway) |
+| Admin KYC | GET | `/admin/kyc` | `?status=&q=&limit=&offset=` | `Page<KycSubmissionAdminOut>` | admin | Users |
+| Admin KYC | GET | `/admin/kyc/{submission_id}` | – | `KycSubmissionAdminOut` | admin | Users |
+| Admin KYC | POST | `/admin/kyc/{submission_id}/review` | `{ decision, review_notes?, rejection_reason? }` | `KycSubmissionAdminOut` | admin | Users |
+| Admin dataset | GET | `/admin/dataset/collections` | – | `DatasetCollectionInfo[]` | admin | Audit |
+| Admin dataset | GET | `/admin/dataset/{collection}` | `?page=&page_size=&q=&sort_by=&sort_dir=&filter_field=&filter_value=` | `DatasetPageOut` | admin | Audit |
+| Admin dataset | GET | `/admin/dataset/{collection}/export` | `?format=json\|csv&limit=` | raw text | admin | Audit |
+| Admin feeds | GET | `/admin/feeds/live` | `?platform=&symbol=&q=&limit=` | `LiveFeedResponse` | admin | Sources |
+| Trading | GET | `/trading/exchange-keys/{credential_id}/deposit-address` | – | `UsdtDepositAddressOut` | yes | (gateway, live trading) |
 
 ## Removed from the old contract
 
