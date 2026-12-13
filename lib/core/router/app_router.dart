@@ -9,7 +9,9 @@ import '../../features/admin/presentation/admin_audit_screen.dart';
 import '../../features/admin/presentation/admin_health_screen.dart';
 import '../../features/admin/presentation/admin_models_screen.dart';
 import '../../features/admin/presentation/admin_sources_screen.dart';
+import '../../features/admin/presentation/admin_tests_screen.dart';
 import '../../features/admin/presentation/admin_users_screen.dart';
+import '../../features/admin/presentation/admin_withdrawals_screen.dart';
 import '../../features/forecasts/presentation/forecasts_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/markets/presentation/markets_screen.dart';
@@ -20,6 +22,7 @@ import '../../features/risk/presentation/risk_screen.dart';
 import '../../features/sentiment/presentation/sentiment_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/trade/presentation/trade_screen.dart';
+import '../../features/wallets/presentation/wallets_screen.dart';
 import '../widgets/app_bottom_nav.dart';
 
 class AppRoutes {
@@ -37,12 +40,15 @@ class AppRoutes {
   static const String risk = '/risk';
   static const String settings = '/settings';
   static const String alerts = '/alerts';
+  static const String wallets = '/wallets';
 
   static const String admin = '/admin';
   static const String adminSources = '/admin/sources';
   static const String adminModels = '/admin/models';
   static const String adminUsers = '/admin/users';
   static const String adminAudit = '/admin/audit';
+  static const String adminWithdrawals = '/admin/withdrawals';
+  static const String adminTests = '/admin/tests';
 
   static const String signIn = '/auth/login';
   static const String register = '/auth/register';
@@ -177,11 +183,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.settings,
-        builder: (context, state) => const SettingsScreen(),
+        builder: (context, state) =>
+            SettingsScreen(initialTab: state.uri.queryParameters['tab']),
       ),
       GoRoute(
         path: AppRoutes.alerts,
         builder: (context, state) => const AlertsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.wallets,
+        builder: (context, state) => const WalletsScreen(),
       ),
       GoRoute(
         path: AppRoutes.admin,
@@ -202,6 +213,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.adminAudit,
         builder: (context, state) => const AdminAuditScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminWithdrawals,
+        builder: (context, state) => const AdminWithdrawalsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminTests,
+        builder: (context, state) => const AdminTestsScreen(),
       ),
     ],
   );

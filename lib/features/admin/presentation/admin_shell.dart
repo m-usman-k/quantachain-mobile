@@ -30,6 +30,8 @@ class AdminShell extends ConsumerWidget {
     ('sources', 'Sources & Jobs', '/admin/sources'),
     ('models', 'Models & Policies', '/admin/models'),
     ('users', 'Users', '/admin/users'),
+    ('withdrawals', 'Withdrawals', '/admin/withdrawals'),
+    ('tests', 'Tests', '/admin/tests'),
     ('audit', 'Audit & Logs', '/admin/audit'),
   ];
 
@@ -154,20 +156,24 @@ class _AdminBottomNav extends StatelessWidget {
         top: false,
         child: SizedBox(
           height: 64,
-          child: Row(
-            children: [
-              for (final (id, _, path) in AdminShell.nav)
-                Expanded(
-                  child: _AdminNavItem(
-                    icon: _iconFor(id),
-                    label: _shortLabel(id),
-                    selected: current == id,
-                    onTap: () {
-                      if (current != id) context.go(path);
-                    },
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final (id, _, path) in AdminShell.nav)
+                  SizedBox(
+                    width: 72,
+                    child: _AdminNavItem(
+                      icon: _iconFor(id),
+                      label: _shortLabel(id),
+                      selected: current == id,
+                      onTap: () {
+                        if (current != id) context.go(path);
+                      },
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -179,6 +185,8 @@ class _AdminBottomNav extends StatelessWidget {
     'sources' => Icons.dns_outlined,
     'models' => Icons.memory,
     'users' => Icons.group_outlined,
+    'withdrawals' => Icons.account_balance_wallet_outlined,
+    'tests' => Icons.science_outlined,
     _ => Icons.policy_outlined,
   };
 
@@ -187,6 +195,8 @@ class _AdminBottomNav extends StatelessWidget {
     'sources' => 'Sources',
     'models' => 'Models',
     'users' => 'Users',
+    'withdrawals' => 'Wallets',
+    'tests' => 'Tests',
     _ => 'Audit',
   };
 }

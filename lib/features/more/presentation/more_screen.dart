@@ -171,6 +171,13 @@ class MoreScreen extends ConsumerWidget {
             child: Column(
               children: [
                 link(
+                  icon: Icons.account_balance_wallet_outlined,
+                  label: 'Wallets',
+                  detail: 'USDT deposits, withdrawals, balances & ledger',
+                  onTap: () => context.push(AppRoutes.wallets),
+                ),
+                const RowDivider(),
+                link(
                   icon: Icons.hub_outlined,
                   label: 'On-chain',
                   detail: 'Whale transfers, wallet lookup, clusters',

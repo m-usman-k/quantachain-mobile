@@ -678,8 +678,7 @@ Future<ResponseBody> _route(RequestOptions o) async {
       'generated_at': '2026-12-12T05:00:00Z',
     });
   }
-  if (o.method == 'GET' &&
-      path == '/trading/exchange-keys/cred-1/deposit-address') {
+  if (o.method == 'GET' && path == '/wallets/cred-1/address') {
     return _jsonResponse(200, {
       'coin': 'USDT',
       'network': 'TRC20',

@@ -153,7 +153,7 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
 
     final result = await _gateway.reviewKyc(
       submission.id,
-      decision: action,
+      decision: action == 'approve' ? 'approved' : 'rejected',
       rejectionReason: rejectionReason,
       reviewNotes: action == 'approve'
           ? 'Approved in mobile admin console'

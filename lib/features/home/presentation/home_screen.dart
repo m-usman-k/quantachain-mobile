@@ -13,6 +13,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/charts/sparkline.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../auth/presentation/auth_controller.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -250,6 +251,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               .clamp(Decimal.zero, Decimal.fromInt(100))
         : Decimal.fromInt(50);
 
+    final user = ref.watch(authControllerProvider).user;
+    final showKycBanner = user != null && !user.isKycApproved;
+    final isKycPending = user?.kycStatus == 'pending';
+    final isKycRejected = user?.kycStatus == 'rejected';
     return AppScaffold(
       titleWidget: BrandText(style: AppText.screenTitle),
       actions: const QuantaChainLogo(size: 26, showWordmark: false),
@@ -257,6 +262,81 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (showKycBanner) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isKycRejected
+                    ? c.negative.withValues(alpha: 0.12)
+                    : isKycPending
+                    ? c.warningSoft
+                    : c.accentSoft,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: isKycRejected
+                      ? c.negative.withValues(alpha: 0.45)
+                      : isKycPending
+                      ? c.warning.withValues(alpha: 0.45)
+                      : c.primary.withValues(alpha: 0.45),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        isKycPending
+                            ? Icons.hourglass_top_outlined
+                            : Icons.verified_user_outlined,
+                        size: 18,
+                        color: isKycRejected
+                            ? c.negative
+                            : isKycPending
+                            ? c.warning
+                            : c.accentText,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          isKycRejected
+                              ? 'KYC Rejected — Action Required'
+                              : isKycPending
+                              ? 'KYC Verification Pending'
+                              : 'Identity Verification (KYC) Required',
+                          style: AppText.body.copyWith(
+                            color: c.textPrimary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    isKycRejected
+                        ? 'Your KYC submission was rejected. Please review and resubmit your verification details.'
+                        : isKycPending
+                        ? 'Your KYC submission is under administrator review.'
+                        : 'Complete your Identity Verification (KYC) to unlock live trading and on-chain withdrawals.',
+                    style: AppText.caption.copyWith(color: c.textSecondary),
+                  ),
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: PrimaryButton(
+                      label: isKycPending ? 'View KYC Status' : 'Complete KYC',
+                      compact: true,
+                      onPressed: () =>
+                          context.push('${AppRoutes.settings}?tab=security'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           const Kicker('Real-Time Crypto Intelligence'),
           const SizedBox(height: 10),

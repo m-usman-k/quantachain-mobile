@@ -4,9 +4,11 @@ import 'dart:math';
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/backend/backend_gateway.dart';
 import '../../../core/errors/failure.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/utils/formatters.dart';
@@ -14,6 +16,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/charts/app_line_chart.dart';
 import '../../../core/widgets/charts/candle_chart.dart';
 import '../../../core/widgets/widgets.dart';
+import '../../auth/presentation/auth_controller.dart';
 
 class TradeScreen extends ConsumerStatefulWidget {
   const TradeScreen({super.key});
@@ -43,6 +46,7 @@ class _TradeScreenState extends ConsumerState<TradeScreen> {
 
   String _symbol = 'BTC';
   String _interval = '1h';
+  String _mode = 'paper';
   String _side = 'buy';
   String _orderType = 'market';
   String _bookTab = 'book';
@@ -104,10 +108,10 @@ class _TradeScreenState extends ConsumerState<TradeScreen> {
     }
     final gateway = _gateway;
     final mode = await gateway.getTradingMode();
-    final portfolio = await gateway.getPortfolio();
-    final history = await gateway.getPortfolioHistory();
-    final orders = await gateway.getOrders(limit: 20);
-    final fills = await gateway.getFills(limit: 20);
+    final portfolio = await gateway.getPortfolio(mode: _mode);
+    final history = await gateway.getPortfolioHistory(mode: _mode);
+    final orders = await gateway.getOrders(limit: 20, mode: _mode);
+    final fills = await gateway.getFills(limit: 20, mode: _mode);
     if (!mounted) return;
     setState(() {
       _capabilities = mode.valueOrNull ?? _capabilities;
@@ -316,6 +320,16 @@ class _TradeScreenState extends ConsumerState<TradeScreen> {
 
   Future<void> _showReviewSheet() async {
     final c = context.colors;
+    final user = ref.read(authControllerProvider).user;
+    if (_mode == 'live' &&
+        (_capabilities?.kycRequiredForLive ?? true) &&
+        !(user?.isKycApproved ?? false)) {
+      setState(() {
+        _validationError =
+            'Identity verification (KYC) must be approved before placing live orders.';
+      });
+      return;
+    }
     final quantity = Decimal.tryParse(_quantity.text) ?? Decimal.zero;
     final price = _effectivePrice;
     final total = quantity * price;
@@ -324,9 +338,10 @@ class _TradeScreenState extends ConsumerState<TradeScreen> {
 
     final confirmed = await showConfirmSheet(
       context,
-      title: 'Confirm Paper Order',
-      description:
-          'Virtual paper-trading order. No real funds or exchange orders are sent.',
+      title: _mode == 'live' ? 'Confirm Live Order' : 'Confirm Paper Order',
+      description: _mode == 'live'
+          ? 'Live spot order funded by your QuantaChain USDT wallet.'
+          : 'Virtual paper-trading order. No real funds or exchange orders are sent.',
       confirmLabel: 'Confirm Order',
       child: Container(
         padding: const EdgeInsets.all(10),
@@ -379,6 +394,7 @@ class _TradeScreenState extends ConsumerState<TradeScreen> {
         stopPrice: _orderType == 'stop_loss'
             ? Decimal.tryParse(_stopPrice.text)
             : null,
+        mode: _mode,
         clientOrderId: clientOrderId,
       ),
     );
@@ -479,13 +495,46 @@ class _TradeScreenState extends ConsumerState<TradeScreen> {
     final estFee = estTotal * feeRate;
 
     return AppScaffold(
-      title: 'Spot Paper Trading',
-      subtitle: 'Simulated execution · live Binance market data',
+      title: _mode == 'live' ? 'Live Spot Trading' : 'Spot Paper Trading',
+      subtitle: _mode == 'live'
+          ? 'Wallet-funded execution · live Binance market data'
+          : 'Simulated execution · live Binance market data',
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SimulationBanner(),
+          if (_mode == 'paper') const SimulationBanner(),
+          if (_capabilities?.liveEnabled == true) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                MiniPill(
+                  label: 'Paper',
+                  selected: _mode == 'paper',
+                  onTap: () {
+                    setState(() => _mode = 'paper');
+                    _load();
+                  },
+                ),
+                const SizedBox(width: 6),
+                MiniPill(
+                  label: 'Live',
+                  selected: _mode == 'live',
+                  onTap: () {
+                    setState(() => _mode = 'live');
+                    _load();
+                  },
+                ),
+                const Spacer(),
+                if (_mode == 'live')
+                  SecondaryButton(
+                    label: 'Wallets',
+                    compact: true,
+                    onPressed: () => context.push(AppRoutes.wallets),
+                  ),
+              ],
+            ),
+          ],
           if (_feedback != null) ...[
             const SizedBox(height: 10),
             Container(

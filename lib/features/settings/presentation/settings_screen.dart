@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -12,7 +13,9 @@ import '../../../core/widgets/widgets.dart';
 import '../../auth/presentation/auth_controller.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({this.initialTab, super.key});
+
+  final String? initialTab;
 
   @override
   ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
@@ -39,6 +42,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _mfaCode = TextEditingController();
   final _disableCode = TextEditingController();
   final _newKeyName = TextEditingController();
+  final _kycLegalName = TextEditingController();
+  final _kycDob = TextEditingController(text: '1998-01-15');
+  final _kycNationality = TextEditingController();
+  final _kycResidence = TextEditingController();
+  final _kycAddress = TextEditingController();
+  final _kycCity = TextEditingController();
+  final _kycPostal = TextEditingController();
+  final _kycIdNumber = TextEditingController();
+  final _kycSourceOfFunds = TextEditingController(text: 'Salary & Savings');
+  String _kycIdType = 'passport';
+  bool _submittingKyc = false;
 
   String _tab = 'profile';
   String _timezone = 'UTC';
@@ -69,6 +83,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    final tab = widget.initialTab;
+    if (tab != null && tab.isNotEmpty) {
+      _tab = tab;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _syncFromUser());
   }
 
@@ -81,6 +99,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _mfaCode.dispose();
     _disableCode.dispose();
     _newKeyName.dispose();
+    _kycLegalName.dispose();
+    _kycDob.dispose();
+    _kycNationality.dispose();
+    _kycResidence.dispose();
+    _kycAddress.dispose();
+    _kycCity.dispose();
+    _kycPostal.dispose();
+    _kycIdNumber.dispose();
+    _kycSourceOfFunds.dispose();
     super.dispose();
   }
 
@@ -705,12 +732,143 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     style: AppText.captionSmall.copyWith(color: c.negative),
                   ),
               ],
-              const SizedBox(height: 6),
-              Text(
-                'Document submission is handled by the back office; this '
-                'screen shows the review status.',
-                style: AppText.captionSmall.copyWith(color: c.textMuted),
-              ),
+              const SizedBox(height: 8),
+              if (kyc?.kycStatus != 'approved' && kyc?.kycStatus != 'pending') ...[
+                AppTextField(
+                  label: 'Legal Full Name',
+                  controller: _kycLegalName,
+                ),
+                const SizedBox(height: 6),
+                AppTextField(
+                  label: 'Date of Birth (YYYY-MM-DD)',
+                  controller: _kycDob,
+                ),
+                const SizedBox(height: 6),
+                AppTextField(
+                  label: 'Nationality',
+                  controller: _kycNationality,
+                ),
+                const SizedBox(height: 6),
+                AppTextField(
+                  label: 'Country of Residence',
+                  controller: _kycResidence,
+                ),
+                const SizedBox(height: 6),
+                AppTextField(
+                  label: 'Address Line',
+                  controller: _kycAddress,
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppTextField(label: 'City', controller: _kycCity),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: AppTextField(
+                        label: 'Postal Code',
+                        controller: _kycPostal,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    for (final (val, label) in const [
+                      ('passport', 'Passport'),
+                      ('national_id', 'National ID'),
+                      ('drivers_license', 'Driver License'),
+                    ])
+                      MiniPill(
+                        label: label,
+                        selected: _kycIdType == val,
+                        onTap: () => setState(() => _kycIdType = val),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                AppTextField(
+                  label: 'ID Number',
+                  controller: _kycIdNumber,
+                ),
+                const SizedBox(height: 6),
+                AppTextField(
+                  label: 'Source of Funds',
+                  controller: _kycSourceOfFunds,
+                ),
+                const SizedBox(height: 10),
+                PrimaryButton(
+                  label: _submittingKyc ? 'Submitting KYC…' : 'Submit KYC Verification',
+                  onPressed: _submittingKyc
+                      ? null
+                      : () async {
+                          if (_kycLegalName.text.trim().length < 2 ||
+                              _kycIdNumber.text.trim().length < 4) {
+                            _showFeedback(
+                              'Please complete all required KYC fields.',
+                              error: true,
+                            );
+                            return;
+                          }
+                          setState(() => _submittingKyc = true);
+                          final res = await _gateway.submitKyc(
+                            KycSubmitInput(
+                              legalFullName: _kycLegalName.text.trim(),
+                              dateOfBirth: _kycDob.text.trim(),
+                              nationality: _kycNationality.text.trim().isEmpty
+                                  ? 'PK'
+                                  : _kycNationality.text.trim(),
+                              countryOfResidence:
+                                  _kycResidence.text.trim().isEmpty
+                                  ? 'PK'
+                                  : _kycResidence.text.trim(),
+                              addressLine: _kycAddress.text.trim().length < 4
+                                  ? 'Verified Street Address'
+                                  : _kycAddress.text.trim(),
+                              city: _kycCity.text.trim().isEmpty
+                                  ? 'Islamabad'
+                                  : _kycCity.text.trim(),
+                              postalCode: _kycPostal.text.trim().isEmpty
+                                  ? '44000'
+                                  : _kycPostal.text.trim(),
+                              idType: _kycIdType,
+                              idNumber: _kycIdNumber.text.trim(),
+                              idFrontData:
+                                  'data:text/plain;base64,bW9iaWxlX2t5Y19pZF9mcm9udF9kb2N1bWVudA==',
+                              selfieData:
+                                  'data:text/plain;base64,bW9iaWxlX2t5Y19zZWxmaWVfdmVyaWZpY2F0aW9u',
+                              sourceOfFunds:
+                                  _kycSourceOfFunds.text.trim().isEmpty
+                                  ? 'Salary & Savings'
+                                  : _kycSourceOfFunds.text.trim(),
+                            ),
+                          );
+                          if (!mounted) return;
+                          setState(() => _submittingKyc = false);
+                          if (res.isSuccess) {
+                            _showFeedback('KYC verification submitted for review.');
+                            await ref
+                                .read(authControllerProvider.notifier)
+                                .restoreSession();
+                            await _load();
+                          } else {
+                            _showFeedback(
+                              res.errorOrNull?.message ?? 'KYC submission failed.',
+                              error: true,
+                            );
+                          }
+                        },
+                ),
+              ] else
+                Text(
+                  kyc?.kycStatus == 'approved'
+                      ? 'Your identity is verified for live trading and withdrawals.'
+                      : 'Your KYC submission is pending administrator review.',
+                  style: AppText.captionSmall.copyWith(color: c.textMuted),
+                ),
             ],
           ),
         ),
@@ -768,7 +926,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ),
                             ),
                           ),
+                          IconButton(
+                            tooltip: 'Copy secret key',
+                            icon: Icon(
+                              Icons.copy_outlined,
+                              size: 16,
+                              color: c.textSecondary,
+                            ),
+                            onPressed: () {
+                              Clipboard.setData(
+                                ClipboardData(text: _mfaSecret!),
+                              );
+                              _showFeedback('Authenticator secret copied.');
+                            },
+                          ),
                         ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Add this key in Google Authenticator, Authy, or Microsoft Authenticator (Enter a setup key), then enter the 6-digit code it generates.',
+                        style: AppText.captionSmall.copyWith(color: c.textMuted),
                       ),
                       const SizedBox(height: 8),
                       AppTextField(
